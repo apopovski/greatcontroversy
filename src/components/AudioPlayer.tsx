@@ -266,7 +266,7 @@ const AUDIO_SOURCE_CANDIDATES: Record<string, AudioSourceCandidate> = {
   'Korean - Ellen G. White': {
     languageCodes: ['kr', 'ko'],
     bookCodes: ['gc'],
-    sourcePageUrl: 'https://ellenwhiteaudio.org/kr/%EA%B0%81-%EC%8B%9C%EB%8C%80%EC%9D%98-%EB%8C%80%EC%9F%81%ED%88%AC/',
+    sourcePageUrl: 'https://m.egwwritings.org/ko/book/11334/info',
   },
   'Serbian - Ellen G. White': {
     languageCodes: ['sr', 'rs'],
@@ -740,12 +740,15 @@ export default function AudioPlayer({ lang, chapterIdx, chapterTitle, onNextChap
 
         const staticTrack = pickTrackFromMultiLangManifest(mergedManifest, languageCodes, chapterIdx);
         if (mounted && staticTrack?.url) {
+          const fromEgw = /egwwritings\.org/i.test(staticTrack.url);
           setSrc(staticTrack.url);
           setAudioLang(preferredLang);
           setSourceKind('multilang-manifest');
           setAttribution({
-            name: 'EllenWhiteAudio.org',
-            url: sourceCandidates.sourcePageUrl || `https://ellenwhiteaudio.org/${languageCodes[0] === 'en' ? '' : languageCodes[0]}`,
+            name: fromEgw ? 'EGW Writings' : 'EllenWhiteAudio.org',
+            url: sourceCandidates.sourcePageUrl || (fromEgw
+              ? 'https://egwwritings.org'
+              : `https://ellenwhiteaudio.org/${languageCodes[0] === 'en' ? '' : languageCodes[0]}`),
             licenseSummary: 'Used with attribution for non-commercial educational and ministry use.',
           });
           setLoadingAudio(false);
